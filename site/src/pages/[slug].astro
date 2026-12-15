@@ -1,0 +1,36 @@
+---
+// Old department addresses from the previous site lived at the root (/lighting, /sinks, …).
+// Each known one goes to its category page; departments that were empty on the old site
+// (and so were not imported) go to the closest department. Anything else is a real 404.
+import slugs from "../data/category-slugs.json";
+
+const EMPTY_ON_OLD_SITE: Record<string, string> = {
+  "food-packaging-machines": "packaging-equipment",
+  "heat-sealers": "packaging-equipment",
+  "wrapping-equipment": "packaging-equipment",
+  "bag-sealers": "packaging-equipment",
+  "commercial-blenders": "food-prep-blenders",
+  "deli-equipment-combos": "food-preparation",
+  "butchery-equipment-combos": "food-preparation",
+  "gas-shawarma-machines": "gas-cooking-equipment",
+  "pizza-equipment-combos": "cooking-equipment",
+  "commercial-ice-cream-machines": "snack-beverage-equipment",
+  "crepe-pancake-makers": "snack-beverage-equipment",
+  "fun-party-equipment-combos": "snack-beverage-equipment",
+  "slush-machines": "snack-beverage-equipment",
+  "poultry-drinkers": "poultry-equipment",
+  "poultry-feeders": "poultry-equipment",
+  "poultry-cutting-equipment": "poultry-equipment",
+  "stainless-steel-cleaning-equipment": "dishwashing-cleaning",
+  "sinks": "dishwashing-cleaning",
+  "waste-management": "dishwashing-cleaning",
+  "retail-counters": "retail-display-equipment",
+};
+
+const slug = Astro.params.slug ?? "";
+const target = (slugs as string[]).includes(slug) ? slug : EMPTY_ON_OLD_SITE[slug];
+if (target) {
+  return Astro.redirect(`/category/${target}`, 301);
+}
+return new Response(null, { status: 404 });
+---

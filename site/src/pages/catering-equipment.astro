@@ -1,0 +1,265 @@
+---
+// Catering landing page told as a kitchen workflow: each catering department is a "station"
+// (Prep → Cook → Chill → Display → Serve → Pack → Clean) with its sub-departments and four live
+// products. Departments and products come from the live catalog; only the station labels,
+// icons and taglines are fixed here.
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { fetchCategories, fetchProductsByCategory } from "../wix/storefront/catalog";
+import { imgAttrs } from "../wix/media";
+import type { Category, ProductSummary } from "../wix/storefront/types";
+import { BUSINESS, CATERING_SLUGS, HOME_DEPARTMENTS } from "../data/site";
+
+const STATIONS: Record<string, { label: string; tagline: string; icon: string }> = {
+  "food-preparation": { label: "Prep", tagline: "Slice, mix, mince and portion faster with less effort.", icon: "M14 4l6 6-9 9a4.2 4.2 0 0 1-6-6zM7 13l4 4" },
+  "cooking-equipment": { label: "Cook", tagline: "Fryers, ovens, griddles and stoves built for the rush.", icon: "M12 22c4 0 7-2.7 7-6.5 0-3.8-3-6-4-9.5-1.5 1.5-2 3-2 4.5C11 9 9 7 9 4c-3 2.5-4 6-4 9.5C5 19.3 8 22 12 22z" },
+  refrigeration: { label: "Chill", tagline: "Keep stock fresh with fridges, freezers and prep counters.", icon: "M12 2v20M4.9 6l14.2 12M19.1 6L4.9 18M9 4l3 2 3-2M9 20l3-2 3 2" },
+  "retail-display-equipment": { label: "Display", tagline: "Show food at its best and sell more from the counter.", icon: "M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6" },
+  "snack-beverage-equipment": { label: "Serve", tagline: "Coffee, juice, slush, popcorn and ice cream that pay their way.", icon: "M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3" },
+  "packaging-equipment": { label: "Pack", tagline: "Seal, vacuum and wrap for longer shelf life.", icon: "M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8" },
+  "dishwashing-cleaning": { label: "Clean", tagline: "Dishwashers and sinks that keep the line moving.", icon: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11zM9.5 15a2.5 2.5 0 0 0 2.5 2.5" },
+};
+
+type Dept = { cat: Category; image: string; children: Category[]; products: ProductSummary[] };
+let depts: Dept[] = [];
+try {
+  const all = await fetchCategories();
+  const known = new Map(HOME_DEPARTMENTS.map((d) => [d.slug, d.image]));
+  depts = await Promise.all(
+    CATERING_SLUGS.map((s) => all.find((c) => c.slug === s))
+      .filter((c): c is Category => !!c)
+      .map(async (cat) => {
+        const products = (await fetchProductsByCategory(cat.id, { limit: 8 }).catch(() => [] as ProductSummary[]))
+          .filter((p) => p.imageUrl)
+          .slice(0, 4);
+        const image = known.get(cat.slug) || cat.imageUrl || products[0]?.imageUrl || "";
+        const children = all.filter((c) => c.parentId === cat.id).sort((a, b) => a.index - b.index || a.name.localeCompare(b.name));
+        return { cat, image, children, products };
+      }),
+  );
+} catch {
+  /* the page falls back to the shop link */
+}
+// Hotspot positions on the plan, as % of the 600×440 drawing.
+const HOTSPOTS: Record<string, [number, number]> = {
+  "food-preparation": [23, 15],
+  "cooking-equipment": [62.5, 16],
+  refrigeration: [12, 48],
+  "packaging-equipment": [88, 47],
+  "dishwashing-cleaning": [19, 80],
+  "retail-display-equipment": [50, 81],
+  "snack-beverage-equipment": [82.5, 79],
+};
+const station = (slug: string) => STATIONS[slug] ?? { label: "Shop", tagline: "", icon: "M5 12h14M13 6l6 6-6 6" };
+---
+<SiteLayout title="Commercial Catering Equipment South Africa | Kitchen Equipment" description="Browse commercial catering equipment in South Africa: food preparation, cooking, refrigeration, packaging, display and dishwashing equipment priced in Rand." bare>
+  <!-- Hero: an interactive kitchen blueprint that draws itself -->
+  <section class="blueprint relative isolate overflow-hidden text-primary-foreground">
+    <div class="container-x grid items-center gap-10 pb-14 pt-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:pb-20 lg:pt-12">
+      <div>
+        <nav aria-label="Breadcrumb" class="font-mono text-xs uppercase tracking-[0.18em] text-primary-foreground/60">
+          <a href="/" class="no-underline hover:text-accent-light">Home</a> <span aria-hidden="true">/</span> <span class="text-primary-foreground/90">Catering equipment</span>
+        </nav>
+        <p class="animate-in mt-8 inline-flex items-center gap-2 border border-dashed border-accent-light/50 px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-accent-light" style="--d:50ms">Kitchen plan · Rev. A</p>
+        <h1 class="animate-in mt-5 text-4xl font-extrabold leading-[1.02] md:text-6xl" style="--d:150ms">
+          Plan your kitchen, <span class="text-gradient-warm">station by station.</span>
+        </h1>
+        <p class="animate-in mt-5 max-w-lg text-lg text-primary-foreground/80" style="--d:260ms">
+          Tap a station on the plan to jump straight to its equipment. Seven stations, one supplier, free delivery across South Africa.
+        </p>
+        <div class="animate-in mt-8 flex flex-wrap gap-3" style="--d:360ms">
+          <a href={depts[0] ? `#${depts[0].cat.slug}` : "/shop"} class="btn btn-accent shine">Start at station 1 <span aria-hidden="true">↓</span></a>
+          <a href="#kitchen-quote" class="btn btn-ghost-light">Quote for a full kitchen</a>
+        </div>
+        <dl class="animate-in mt-10 grid max-w-md grid-cols-3 border-t border-dashed border-white/25 pt-5 font-mono text-xs uppercase tracking-[0.14em] text-primary-foreground/60" style="--d:460ms">
+          <div><dt>Stations</dt><dd class="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold normal-case tracking-normal text-white">{depts.length}</dd></div>
+          <div><dt>Delivery</dt><dd class="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold normal-case tracking-normal text-white">Free</dd></div>
+          <div><dt>Lead time</dt><dd class="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold normal-case tracking-normal text-white">2–4 days</dd></div>
+        </dl>
+      </div>
+
+      <!-- The plan -->
+      <div class="relative">
+        <div class="relative mx-auto aspect-[600/440] w-full max-w-[640px]">
+          <svg viewBox="0 0 600 440" class="absolute inset-0 h-full w-full" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g class="text-white/85" stroke-width="2">
+              <!-- walls -->
+              <rect class="bp-line" style="--d:0ms" pathLength="1" x="20" y="20" width="560" height="380" />
+              <path class="bp-line" style="--d:100ms" pathLength="1" d="M250 400v-14M350 400v-14" />
+            </g>
+            <g class="text-white/70" stroke-width="1.5">
+              <!-- Prep counter + boards -->
+              <rect class="bp-line" style="--d:250ms" pathLength="1" x="40" y="40" width="200" height="54" />
+              <rect class="bp-line" style="--d:350ms" pathLength="1" x="56" y="52" width="40" height="30" rx="3" />
+              <rect class="bp-line" style="--d:400ms" pathLength="1" x="110" y="52" width="40" height="30" rx="3" />
+              <!-- Cook line + burners + hood -->
+              <rect class="bp-line" style="--d:450ms" pathLength="1" x="270" y="40" width="210" height="62" />
+              <circle class="bp-line" style="--d:550ms" pathLength="1" cx="300" cy="71" r="13" />
+              <circle class="bp-line" style="--d:600ms" pathLength="1" cx="340" cy="71" r="13" />
+              <circle class="bp-line" style="--d:650ms" pathLength="1" cx="380" cy="71" r="13" />
+              <rect class="bp-line" style="--d:700ms" pathLength="1" x="410" y="54" width="56" height="34" rx="4" />
+              <rect class="bp-dash" x="262" y="32" width="226" height="78" />
+              <!-- Chill: fridges on the left wall -->
+              <rect class="bp-line" style="--d:750ms" pathLength="1" x="40" y="124" width="64" height="176" />
+              <path class="bp-line" style="--d:850ms" pathLength="1" d="M40 212h64M92 160v20M92 240v20" />
+              <!-- Pack: right wall -->
+              <rect class="bp-line" style="--d:900ms" pathLength="1" x="506" y="132" width="54" height="150" />
+              <path class="bp-line" style="--d:1000ms" pathLength="1" d="M516 160h34M516 200h34M516 240h34" />
+              <!-- Centre island -->
+              <rect class="bp-line" style="--d:1050ms" pathLength="1" x="190" y="170" width="220" height="86" rx="6" />
+              <path class="bp-line" style="--d:1150ms" pathLength="1" d="M300 170v86" />
+              <!-- Clean: double sink -->
+              <rect class="bp-line" style="--d:1200ms" pathLength="1" x="40" y="322" width="150" height="58" />
+              <rect class="bp-line" style="--d:1300ms" pathLength="1" x="54" y="333" width="52" height="36" rx="8" />
+              <rect class="bp-line" style="--d:1350ms" pathLength="1" x="118" y="333" width="52" height="36" rx="8" />
+              <!-- Display: curved front counter -->
+              <path class="bp-line" style="--d:1400ms" pathLength="1" d="M222 330h156c10 0 18 8 18 18v14c0 10-8 18-18 18H222c-10 0-18-8-18-18v-14c0-10 8-18 18-18z" />
+              <path class="bp-line" style="--d:1500ms" pathLength="1" d="M240 346h120M240 362h120" />
+              <!-- Serve: drinks station -->
+              <rect class="bp-line" style="--d:1550ms" pathLength="1" x="430" y="318" width="130" height="62" />
+              <circle class="bp-line" style="--d:1650ms" pathLength="1" cx="460" cy="349" r="10" />
+              <circle class="bp-line" style="--d:1700ms" pathLength="1" cx="495" cy="349" r="10" />
+              <circle class="bp-line" style="--d:1750ms" pathLength="1" cx="530" cy="349" r="10" />
+            </g>
+            <!-- dimension line -->
+            <g class="text-accent-light/70" stroke-width="1">
+              <path d="M20 10h560M20 6v8M580 6v8" />
+            </g>
+            <text x="300" y="8" fill="currentColor" stroke="none" class="text-accent-light/80" text-anchor="middle" font-size="9" font-family="ui-monospace, monospace" letter-spacing="2">6 400 MM</text>
+            <!-- workflow path through the stations, in station order -->
+            <path class="bp-flow text-accent-light" stroke-width="2" d="M140 106C140 140 120 160 104 200M104 220C150 240 170 120 300 112C380 108 420 130 470 112M470 112C520 140 520 180 506 207M506 230C480 300 520 300 495 318M430 349C410 349 400 330 380 330M220 330C200 330 190 340 190 350" />
+          </svg>
+
+          {depts.map(({ cat }, i) => {
+            const st = station(cat.slug);
+            const pos = HOTSPOTS[cat.slug] ?? [50, 50];
+            return (
+              <a href={`#${cat.slug}`} class="hotspot group absolute -translate-x-1/2 -translate-y-1/2 no-underline" style={`left:${pos[0]}%; top:${pos[1]}%; --d:${1800 + i * 120}ms`}>
+                <span class="relative inline-flex items-center gap-1.5 rounded-full bg-accent p-1 text-[12px] sm:pr-2.5 font-bold text-white shadow-[0_8px_20px_-6px_rgb(0_0_0/0.6)] transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110">
+                  <span class="hotspot-ping absolute inset-0 rounded-full" aria-hidden="true"></span>
+                  <span class="relative flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] text-accent">{i + 1}</span>
+                  <span class="relative hidden sm:inline">{st.label}</span>
+                </span>
+                <span class:list={["pointer-events-none absolute left-1/2 z-20 hidden w-52 -translate-x-1/2 rounded-lg bg-white p-3 text-left text-foreground shadow-2xl group-hover:block group-focus-visible:block md:w-60", pos[1] > 60 ? "bottom-full mb-2" : "top-full mt-2"]}>
+                  <span class="block font-[family-name:var(--font-display)] text-sm font-bold">{cat.name}</span>
+                  <span class="mt-1 block text-xs text-muted-foreground">{st.tagline}</span>
+                  <span class="mt-2 block text-xs font-semibold text-accent">View station ↓</span>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+        <p class="mt-4 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-primary-foreground/50">Fig. 1, a working commercial kitchen. Tap a station.</p>
+      </div>
+    </div>
+  </section>
+
+  {depts.length === 0 ? (
+    <div class="container-x py-16"><p>Browse <a href="/shop" class="text-accent underline">all equipment</a>.</p></div>
+  ) : (
+    <div class="container-x py-16 md:py-20">
+      {depts.map(({ cat, image, children, products }, i) => {
+        const st = station(cat.slug);
+        const flip = i % 2 === 1;
+        return (
+          <section id={cat.slug} class="station scroll-mt-24 border-b border-border py-12 last:border-0 md:py-16" aria-labelledby={`h-${cat.slug}`}>
+            <div class:list={["grid items-center gap-10 lg:grid-cols-2 lg:gap-16"]}>
+              <!-- Visual -->
+              <a href={`/category/${cat.slug}`} data-reveal class:list={["group relative block", flip && "lg:order-2"]} aria-hidden="true" tabindex="-1">
+                <span class:list={["station-num pointer-events-none absolute -top-8 hidden select-none lg:block font-[family-name:var(--font-display)] text-[8rem] font-extrabold leading-none md:text-[10rem]", flip ? "right-0" : "left-0"]}>{String(i + 1).padStart(2, "0")}</span>
+                <span class="relative block aspect-[16/10] overflow-hidden rounded-2xl border border-border lg:aspect-[4/3] bg-[radial-gradient(circle_at_50%_55%,white_45%,hsl(30_100%_95%))] shadow-[0_30px_60px_-35px_hsl(222_52%_15%/0.5)]">
+                  {image && <img {...imgAttrs(image, "(min-width: 1024px) 45vw, 90vw")} alt="" class="absolute inset-0 h-full w-full object-contain p-8 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]" />}
+                  <span class="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-1.5 text-sm font-semibold text-primary-foreground">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={st.icon} /></svg>
+                    {st.label}
+                  </span>
+                </span>
+              </a>
+
+              <!-- Copy -->
+              <div data-reveal style="--d:120ms">
+                <p class="eyebrow">Station {i + 1} · {st.label}</p>
+                <h2 id={`h-${cat.slug}`} class="mt-2 text-3xl font-bold md:text-4xl">{cat.name}</h2>
+                <p class="mt-3 text-lg text-muted-foreground">{st.tagline}</p>
+                {cat.description && <p class="mt-2 line-clamp-3 text-muted-foreground">{cat.description}</p>}
+                {children.length > 0 && (
+                  <ul class="mt-6 flex flex-wrap gap-2">
+                    {children.slice(0, 10).map((c) => (
+                      <li><a href={`/category/${c.slug}`} class="inline-block rounded-full border border-border bg-background px-3.5 py-1.5 text-sm no-underline transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent">{c.name}</a></li>
+                    ))}
+                    {children.length > 10 && <li><a href={`/category/${cat.slug}`} class="inline-block rounded-full px-3.5 py-1.5 text-sm font-semibold text-accent no-underline">+{children.length - 10} more</a></li>}
+                  </ul>
+                )}
+                <a href={`/category/${cat.slug}`} class="btn btn-accent mt-7">Shop {cat.name} <span class="arrow" aria-hidden="true">→</span></a>
+              </div>
+            </div>
+
+            {products.length > 0 && (
+              <ul class="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5" aria-label={`Popular in ${cat.name}`}>
+                {products.map((p, j) => (
+                  <li data-reveal style={`--d:${j * 80}ms`}>
+                    <a href={`/products/${p.slug}`} class="lift group flex h-full flex-col rounded-xl border border-border bg-background p-3 no-underline">
+                      <span class="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-secondary">
+                        <img src={p.imageUrl} alt="" loading="lazy" class="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-110" />
+                      </span>
+                      <span class="mt-3 line-clamp-2 text-sm font-semibold leading-snug transition-colors group-hover:text-accent">{p.name}</span>
+                      <span class="mt-auto pt-2 font-[family-name:var(--font-display)] font-extrabold text-accent">{p.fromPrice ? `From ${p.price}` : p.price}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  )}
+
+  <!-- Full kitchen fit-out CTA -->
+  <section id="kitchen-quote" class="container-x scroll-mt-24 pb-4">
+    <div data-reveal class="promo-band relative grid gap-8 overflow-hidden rounded-2xl p-8 text-white md:grid-cols-[1.4fr_1fr] md:p-12">
+      <div class="relative">
+        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-white/80">Opening or upgrading a kitchen?</p>
+        <h2 class="mt-2 text-3xl font-extrabold leading-tight md:text-4xl">Get one quote for the whole kitchen</h2>
+        <p class="mt-3 max-w-xl text-white/85">Tell us what you're cooking and how many you serve. Our team will put together the equipment list and a single quote, with free delivery included.</p>
+      </div>
+      <div class="relative flex flex-col justify-center gap-3">
+        <a href={`tel:${BUSINESS.phoneHref}`} class="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 font-semibold text-primary no-underline transition-transform hover:-translate-y-0.5">Call {BUSINESS.phone}</a>
+        <a href={`mailto:${BUSINESS.email}?subject=${encodeURIComponent("Kitchen equipment quote")}`} class="inline-flex items-center justify-center gap-2 rounded-full border border-white/50 px-6 py-3.5 font-semibold text-white no-underline transition-colors hover:bg-white/10">Email us for a quote</a>
+        <a href="/category/bakery-equipment-combos" class="text-center text-sm font-semibold text-white/90 underline-offset-4 hover:underline">Or see ready-made bakery combos →</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .station-num {
+    color: transparent;
+    -webkit-text-stroke: 2px hsl(21 90% 42% / 0.18);
+    z-index: 0;
+  }
+  .blueprint {
+    background-color: hsl(222 55% 14%);
+    background-image:
+      linear-gradient(hsl(210 80% 70% / 0.10) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(210 80% 70% / 0.10) 1px, transparent 1px),
+      linear-gradient(hsl(210 80% 70% / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(210 80% 70% / 0.05) 1px, transparent 1px),
+      radial-gradient(60% 80% at 80% 40%, hsl(24 90% 45% / 0.22), transparent 70%);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px, 100% 100%;
+  }
+  .bp-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bp-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) forwards; animation-delay: var(--d, 0ms); }
+  @keyframes bp-draw { to { stroke-dashoffset: 0; } }
+  .bp-dash { stroke: hsl(36 96% 64% / 0.35); stroke-width: 1; stroke-dasharray: 4 5; opacity: 0; animation: bp-fade 0.6s ease 1s forwards; }
+  .bp-flow { stroke-dasharray: 6 8; opacity: 0; animation: bp-fade 0.8s ease 1.9s forwards, bp-march 1.6s linear infinite; }
+  @keyframes bp-fade { to { opacity: 1; } }
+  @keyframes bp-march { to { stroke-dashoffset: -28; } }
+  .hotspot { opacity: 0; animation: bp-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; animation-delay: var(--d, 0ms); }
+  @keyframes bp-pop { from { opacity: 0; scale: 0.6; } to { opacity: 1; scale: 1; } }
+  .hotspot-ping { animation: hs-ping 2.4s ease-out infinite; }
+  @keyframes hs-ping { 0% { box-shadow: 0 0 0 0 hsl(21 90% 50% / 0.7); } 80%, 100% { box-shadow: 0 0 0 12px hsl(21 90% 50% / 0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .bp-line { stroke-dashoffset: 0; animation: none; }
+    .bp-dash, .bp-flow, .hotspot { opacity: 1; animation: none; }
+    .hotspot-ping { animation: none; }
+  }
+</style>

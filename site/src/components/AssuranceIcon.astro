@@ -1,0 +1,13 @@
+---
+// Bare line icons for the delivery / warranty / returns assurances (no shell behind them).
+interface Props { name: "truck" | "shield" | "return"; size?: number }
+const { name, size = 30 } = Astro.props;
+const paths: Record<Props["name"], string> = {
+  truck: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  shield: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM8.5 12l2.5 2.5 4.5-5",
+  return: "M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-3",
+};
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 shrink-0 text-accent">
+  <path d={paths[name]} />
+</svg>

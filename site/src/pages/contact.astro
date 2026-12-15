@@ -1,0 +1,41 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { BUSINESS } from "../data/site";
+const mapQuery = encodeURIComponent(BUSINESS.address);
+---
+<SiteLayout title="Contact Us | Afrimax Equipments" description="Contact Afrimax Equipments in South Africa by phone or email for commercial catering and poultry equipment enquiries." bare>
+  <section class="border-b border-border bg-secondary">
+    <div class="container-x py-12 md:py-16">
+      <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted-foreground">
+        <a href="/" class="no-underline hover:text-accent">Home</a> <span aria-hidden="true">›</span> <span class="text-foreground">Contact</span>
+      </nav>
+      <p class="eyebrow">Contact us</p>
+      <h1 class="animate-in mt-2 text-4xl font-extrabold md:text-5xl">Let’s find the right equipment for your business</h1>
+      <p style="--d:120ms" class="animate-in mt-4 max-w-2xl text-lg text-muted-foreground">Get in touch for product enquiries, availability and delivery.</p>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-6 py-14 md:grid-cols-3">
+    <div data-reveal style="--d:0ms" class="lift rounded-lg border border-border p-6">
+      <h2 class="text-lg font-bold">Call us</h2>
+      <p class="mt-2 text-muted-foreground">Speak to our team about equipment, orders and delivery.</p>
+      <a href={`tel:${BUSINESS.phoneHref}`} class="btn btn-accent mt-4 text-lg">{BUSINESS.phone}</a>
+    </div>
+    <div data-reveal style="--d:110ms" class="lift rounded-lg border border-border p-6">
+      <h2 class="text-lg font-bold">Email us</h2>
+      <p class="mt-2 text-muted-foreground">Send your enquiry, the product name and your delivery town, and we will reply by email.</p>
+      <a href={`mailto:${BUSINESS.email}?subject=${encodeURIComponent("Equipment enquiry")}`} class="mt-4 inline-block break-all font-semibold text-accent underline">{BUSINESS.email}</a>
+    </div>
+    <div data-reveal style="--d:220ms" class="lift rounded-lg border border-border p-6">
+      <h2 class="text-lg font-bold">Our location</h2>
+      <address class="mt-2 not-italic leading-relaxed">
+        {BUSINESS.addressLines.map((l) => <span class="block">{l}</span>)}
+      </address>
+      <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener" class="mt-4 inline-block font-semibold text-accent underline">Open in Google Maps</a>
+    </div>
+  </div>
+
+  <div class="container-x pb-6">
+    <p class="text-[15px] text-muted-foreground">Commercial catering &amp; poultry equipment enquiries. Your contact details stay private: see our <a href="/privacy" class="text-accent underline">privacy policy</a>.</p>
+  </div>
+</SiteLayout>

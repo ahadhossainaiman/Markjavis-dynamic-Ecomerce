@@ -1,0 +1,60 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { POLICIES } from "../data/policies";
+import { BUSINESS } from "../data/site";
+
+interface Props { slug: keyof typeof POLICIES | string }
+const page = POLICIES[Astro.props.slug]!;
+---
+<SiteLayout title={page.seoTitle} description={page.description} bare>
+  <section class="border-b border-border bg-secondary">
+    <div class="container-x py-12 md:py-16">
+      <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted-foreground">
+        <a href="/" class="no-underline hover:text-accent">Home</a> <span aria-hidden="true">›</span> <span class="text-foreground">{page.title}</span>
+      </nav>
+      <p class="eyebrow animate-in">{page.eyebrow}</p>
+      <h1 style="--d:100ms" class="animate-in mt-2 max-w-3xl text-4xl font-extrabold md:text-5xl">{page.title}</h1>
+      <p style="--d:200ms" class="animate-in mt-4 max-w-2xl text-lg text-muted-foreground">{page.intro}</p>
+      <dl style="--d:320ms" class="animate-in mt-10 grid gap-6 border-t border-border pt-8 sm:grid-cols-3">
+        {page.highlights.map((h) => (
+          <div>
+            <dt class="font-[family-name:var(--font-display)] text-lg font-bold">{h.title}</dt>
+            <dd class="mt-1 text-[15px] text-muted-foreground">{h.body}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_20rem]">
+    <div class="max-w-3xl divide-y divide-border">
+      {page.sections.map((s) => (
+        <section data-reveal class="py-6 first:pt-0">
+          <h2 class="text-xl font-bold">{s.heading}</h2>
+          {s.body.map((b) => <p class="mt-2 text-[16px] leading-relaxed text-foreground/85">{b}</p>)}
+        </section>
+      ))}
+      {page.footnote && <p class="pt-6 text-sm text-muted-foreground">{page.footnote}</p>}
+    </div>
+
+    <aside data-reveal class="space-y-6 lg:sticky lg:top-40 lg:self-start">
+      {page.checklist && (
+        <div class="rounded-lg border border-border p-6">
+          <h2 class="text-lg font-bold">{page.checklist.heading}</h2>
+          <ul class="mt-3 space-y-2 text-[15px]">
+            {page.checklist.items.map((i) => (
+              <li class="flex gap-2"><span aria-hidden="true" class="text-accent">✓</span>{i}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div class="rounded-lg bg-primary p-6 text-primary-foreground">
+        <h2 class="text-lg font-bold">{page.cta.heading}</h2>
+        <p class="mt-2 text-[15px] text-primary-foreground/85">{page.cta.body}</p>
+        <p class="mt-4 text-[15px]"><a href={`tel:${BUSINESS.phoneHref}`} class="font-semibold no-underline hover:underline">{BUSINESS.phone}</a></p>
+        <p class="text-[15px]"><a href={`mailto:${BUSINESS.email}`} class="break-all font-semibold no-underline hover:underline">{BUSINESS.email}</a></p>
+        <a href="/contact" class="mt-5 inline-block rounded-[var(--radius-control)] bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground no-underline hover:brightness-110">Contact our team</a>
+      </div>
+    </aside>
+  </div>
+</SiteLayout>

@@ -1,0 +1,7 @@
+---
+// Old product address from the previous site: /product/<slug> → /products/<slug>.
+// Wix product slugs cannot contain "." or end in "-", so those were normalised on import.
+const raw = decodeURIComponent(Astro.params.slug ?? "");
+const slug = raw.replace(/\./g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
+return Astro.redirect(slug ? `/products/${encodeURIComponent(slug)}` : "/shop", 301);
+---

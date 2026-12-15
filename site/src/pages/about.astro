@@ -1,0 +1,67 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { BUSINESS, HOME_DEPARTMENTS } from "../data/site";
+import { imgAttrs } from "../wix/media";
+
+const supply = [
+  { name: "Commercial food preparation equipment", href: "/category/food-preparation" },
+  { name: "Commercial cooking equipment", href: "/category/cooking-equipment" },
+  { name: "Food packaging equipment", href: "/category/packaging-equipment" },
+  { name: "Snack and beverage equipment", href: "/category/snack-beverage-equipment" },
+  { name: "Commercial refrigeration", href: "/category/refrigeration" },
+  { name: "Retail display equipment", href: "/category/retail-display-equipment" },
+  { name: "Dishwashing and cleaning equipment", href: "/category/dishwashing-cleaning" },
+  { name: "Poultry equipment", href: "/category/poultry-equipment" },
+  { name: "Home, hardware and electrical", href: "/category/home-hardware" },
+];
+const photo = HOME_DEPARTMENTS[2]!.image;
+---
+<SiteLayout title="About Us | Afrimax Equipments" description="Learn about Afrimax Equipments, a South African supplier of commercial catering, food service and poultry equipment." bare>
+  <section class="border-b border-border bg-secondary">
+    <div class="container-x grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.3fr_1fr]">
+      <div>
+        <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted-foreground">
+          <a href="/" class="no-underline hover:text-accent">Home</a> <span aria-hidden="true">›</span> <span class="text-foreground">About us</span>
+        </nav>
+        <p class="eyebrow">About</p>
+        <h1 class="animate-in mt-2 text-4xl font-extrabold md:text-5xl">{BUSINESS.name}</h1>
+        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/85">
+          We supply commercial catering, food service and poultry equipment in South Africa to restaurants, takeaways, bakeries, butcheries, hotels, guesthouses, caterers, supermarkets, food factories, cafés, schools, events companies, poultry farms and home-based food businesses.
+        </p>
+        <p class="mt-4 max-w-2xl text-[16px] text-muted-foreground">
+          We are a supplier of equipment: we do not claim to manufacture, import or officially distribute any brand unless that is stated on the product itself.
+        </p>
+      </div>
+      <div class="hidden aspect-[4/3] overflow-hidden rounded-lg border border-border bg-white lg:block">
+        <img {...imgAttrs(photo, "40vw")} alt="Commercial refrigerated display cabinet" class="h-full w-full object-contain p-6" />
+      </div>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-2">
+    <section data-reveal>
+      <h2 class="text-2xl font-bold">What we supply</h2>
+      <ul class="mt-5 grid gap-2 sm:grid-cols-2">
+        {supply.map((s) => (
+          <li><a href={s.href} class="block rounded-[var(--radius-md)] border border-border px-4 py-3 text-[15px] font-medium no-underline hover:border-accent hover:text-accent">{s.name}</a></li>
+        ))}
+      </ul>
+
+      <h2 class="mt-12 text-2xl font-bold">How we describe our products</h2>
+      <p class="mt-3 text-[16px] leading-relaxed text-foreground/85">
+        Product titles, prices, availability, condition and specifications shown on this website are kept accurate and up to date. Where a product is used or refurbished, that condition is stated. Where delivery cannot be included, we say so and provide a quote instead.
+      </p>
+    </section>
+
+    <section data-reveal style="--d:120ms" class="self-start rounded-lg border border-border p-6 md:p-8">
+      <h2 class="text-2xl font-bold">Business details</h2>
+      <dl class="mt-5 divide-y divide-border text-[16px]">
+        <div class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]"><dt class="text-muted-foreground">Trading name</dt><dd class="font-semibold">{BUSINESS.name}</dd></div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]"><dt class="text-muted-foreground">Physical address</dt><dd>{BUSINESS.address}</dd></div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]"><dt class="text-muted-foreground">Telephone</dt><dd><a href={`tel:${BUSINESS.phoneHref}`} class="font-semibold text-accent no-underline hover:underline">{BUSINESS.phone}</a></dd></div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]"><dt class="text-muted-foreground">Email</dt><dd><a href={`mailto:${BUSINESS.email}`} class="break-all font-semibold text-accent no-underline hover:underline">{BUSINESS.email}</a></dd></div>
+      </dl>
+      <a href="/shop" class="mt-6 inline-block rounded-[var(--radius-control)] bg-accent px-5 py-3 font-semibold text-accent-foreground no-underline hover:brightness-110">Shop all equipment</a>
+    </section>
+  </div>
+</SiteLayout>

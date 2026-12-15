@@ -1,0 +1,339 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+/* Afrimax Equipments — industrial, light, trustworthy. A charcoal primary with one steel-blue
+   accent (adjacent cool hues), Archivo for display type and Public Sans for reading. Every
+   background/foreground pair below clears WCAG 4.5:1. */
+@theme {
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(222 40% 14%);
+  --color-primary: hsl(222 52% 15%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-secondary: hsl(220 33% 97%);
+  --color-secondary-foreground: hsl(222 40% 14%);
+  --color-muted-foreground: hsl(220 14% 40%);
+  --color-border: hsl(220 22% 88%);
+  --color-destructive: hsl(0 72% 44%);
+  --color-accent: hsl(21 90% 42%);
+  --color-accent-foreground: hsl(0 0% 100%);
+  --color-accent-soft: hsl(30 100% 95%);
+  /* The accent's light tint for text on the navy primary. */
+  --color-accent-light: hsl(36 96% 64%);
+  --color-success: hsl(145 60% 26%);
+
+  --radius-lg: 10px;
+  --radius-md: 6px;
+  --radius-sm: 4px;
+  --radius-control: var(--radius-md);
+
+  --font-sans: 'Public Sans', system-ui, sans-serif;
+  --font-display: 'Archivo', 'Public Sans', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  a { color: inherit; }
+}
+
+@layer utilities {
+  .eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .container-x {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-x { padding-inline: 2rem; }
+  }
+  /* Rich text from the catalog (product descriptions, policy copy). */
+  .prose-pes { line-height: 1.65; }
+  .prose-pes p { margin-block: 0.6em; }
+  .prose-pes ul { list-style: disc; padding-left: 1.25rem; margin-block: 0.6em; }
+  .prose-pes ol { list-style: decimal; padding-left: 1.25rem; margin-block: 0.6em; }
+  .prose-pes strong { font-weight: 600; color: var(--color-foreground); }
+  .prose-pes h2, .prose-pes h3 { font-weight: 700; margin-top: 1.2em; }
+  .prose-pes a { color: var(--color-accent); text-decoration: underline; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: var(--radius-control);
+    padding: 0.875rem 1.5rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn-accent {
+    background: linear-gradient(135deg, hsl(32 95% 48%), var(--color-accent) 60%);
+    color: var(--color-accent-foreground);
+    box-shadow: 0 10px 24px -10px hsl(21 90% 42% / 0.7);
+  }
+  .btn-accent:hover { background: linear-gradient(135deg, hsl(28 92% 44%), hsl(18 88% 36%) 60%); box-shadow: 0 16px 32px -12px hsl(21 90% 42% / 0.8); }
+  .btn-ghost-light {
+    color: var(--color-primary-foreground);
+    border: 1px solid hsl(0 0% 100% / 0.35);
+    background: hsl(0 0% 100% / 0.06);
+    backdrop-filter: blur(6px);
+  }
+  .btn-ghost-light:hover { background: hsl(0 0% 100% / 0.14); border-color: hsl(0 0% 100% / 0.6); }
+  .btn .arrow { transition: transform 0.25s ease; }
+  .btn:hover .arrow, .group:hover .arrow { transform: translateX(4px); }
+
+  /* Text link with a growing underline */
+  .link-grow {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 2px;
+    text-decoration: none;
+    transition: background-size 0.3s ease;
+  }
+  .link-grow:hover { background-size: 100% 2px; }
+
+  /* Card lift */
+  .lift {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    border-color: hsl(28 70% 80%);
+    box-shadow: 0 22px 40px -22px rgb(15 23 42 / 0.35);
+  }
+
+  /* Subtle grid texture on dark sections */
+  .grid-texture {
+    background-image:
+      linear-gradient(hsl(0 0% 100% / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(0 0% 100% / 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+}
+
+/* ---------- Motion ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ken-burns {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes shine {
+  to { transform: translateX(250%) skewX(-20deg); }
+}
+
+.animate-in { opacity: 0; animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: var(--d, 0ms); }
+.ken-burns { animation: ken-burns 14s ease-out forwards; }
+.marquee-track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* Scroll reveal: hidden only when JS is running, so content never disappears without it. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.js [data-reveal].is-visible { opacity: 1; transform: none; }
+
+/* Header tightens and gains a shadow once the page scrolls. */
+.site-header { transition: box-shadow 0.3s ease, background-color 0.3s ease; }
+.site-header .header-row { transition: height 0.3s ease; }
+.site-header.is-scrolled { box-shadow: 0 8px 24px -16px rgb(15 23 42 / 0.35); background-color: hsl(0 0% 100% / 0.92); }
+.site-header.is-scrolled .header-row { height: 62px; }
+
+/* Animated nav underline */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+/* Shine sweep on the primary hero button */
+.shine { position: relative; overflow: hidden; }
+.shine::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.35), transparent);
+  transform: skewX(-20deg);
+}
+.shine:hover::before { animation: shine 0.9s ease; }
+
+/* Smooth page-to-page fade in browsers that support cross-document view transitions. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }
+
+html { scroll-behavior: smooth; }
+
+
+/* Cart and search motion */
+@keyframes toast-in { from { opacity: 0; transform: translateY(-14px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-10px) scale(0.98); } }
+@media (max-width: 639px) {
+  @keyframes toast-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes toast-out { to { opacity: 0; transform: translateY(24px); } }
+}
+.toast-in { animation: toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.toast-out { animation: toast-out 0.3s ease both; }
+@keyframes check-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.check-draw path { stroke-dasharray: 24; animation: check-draw 0.45s 0.1s ease-out both; }
+@keyframes cart-bump { 0% { transform: scale(1); } 30% { transform: scale(1.28) rotate(-8deg); } 60% { transform: scale(0.94); } 100% { transform: scale(1); } }
+.cart-bump { animation: cart-bump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes drawer-slide { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes drawer-fade { from { opacity: 0; } to { opacity: 1; } }
+.drawer-slide { animation: drawer-slide 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.drawer-fade { animation: drawer-fade 0.3s ease both; }
+@keyframes cart-line { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.cart-line { animation: cart-line 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes search-pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.search-pop { animation: search-pop 0.18s ease-out both; }
+.search-sheet { animation: drawer-fade 0.2s ease both; }
+@keyframes zoom-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+.lightbox-in { animation: zoom-in 0.25s ease-out both; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .animate-in { opacity: 1; }
+  .js [data-reveal] { opacity: 1; transform: none; }
+  .marquee-track { animation: none; }
+}
+
+/* Creative home touches: mesh hero, floating showcase, warm gradient text, promo band, FAQ. */
+.hero-mesh {
+  background:
+    radial-gradient(60% 70% at 85% 30%, hsl(24 90% 45% / 0.35), transparent 60%),
+    radial-gradient(50% 60% at 10% 90%, hsl(210 80% 45% / 0.22), transparent 60%),
+    linear-gradient(160deg, hsl(222 55% 13%), hsl(224 50% 18%));
+}
+.text-gradient-warm {
+  background: linear-gradient(90deg, hsl(40 96% 62%), hsl(22 92% 55%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes float-y { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+.float-card { animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both, float-y 6s ease-in-out infinite; animation-delay: var(--d, 0ms), var(--float-delay, 0s); }
+@keyframes spin-slow { to { rotate: 360deg; } }
+.spin-slow { animation: spin-slow 40s linear infinite; }
+.promo-band {
+  background:
+    repeating-linear-gradient(135deg, hsl(0 0% 100% / 0.06) 0 14px, transparent 14px 28px),
+    linear-gradient(120deg, hsl(32 95% 48%), hsl(18 88% 40%) 55%, hsl(222 52% 18%));
+  box-shadow: 0 30px 60px -30px hsl(21 90% 30% / 0.7);
+}
+.faq[open] .faq-icon { transform: rotate(45deg); }
+.faq summary::-webkit-details-marker { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .float-card, .spin-slow { animation: none; opacity: 1; }
+}
+
+/* Home 3D ring hero */
+.ring-hero {
+  background:
+    radial-gradient(70% 50% at 50% 0%, hsl(222 60% 24%), transparent 70%),
+    hsl(222 58% 10%);
+}
+.ring-floor {
+  background:
+    radial-gradient(50% 60% at 50% 70%, hsl(24 95% 50% / 0.35), transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, hsl(222 60% 30% / 0.6), transparent 70%);
+}
+.ring-stars {
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, hsl(0 0% 100% / 0.5), transparent 50%),
+    radial-gradient(1px 1px at 78% 14%, hsl(0 0% 100% / 0.4), transparent 50%),
+    radial-gradient(1.5px 1.5px at 64% 38%, hsl(36 96% 70% / 0.6), transparent 50%),
+    radial-gradient(1px 1px at 30% 60%, hsl(0 0% 100% / 0.35), transparent 50%),
+    radial-gradient(1px 1px at 88% 52%, hsl(0 0% 100% / 0.4), transparent 50%),
+    radial-gradient(1.5px 1.5px at 20% 80%, hsl(36 96% 70% / 0.5), transparent 50%);
+}
+.ring-title { text-shadow: 0 10px 40px hsl(222 60% 5% / 0.6); }
+.ring-scene { cursor: grab; touch-action: pan-y; }
+.ring-scene.is-dragging { cursor: grabbing; }
+.ring-scene.is-dragging .ring-card { pointer-events: none; }
+.ring-card { will-change: transform, opacity; transition: box-shadow 0.3s ease; }
+.ring-card:hover { box-shadow: 0 0 0 2px hsl(36 96% 64%), 0 30px 50px -20px rgb(0 0 0 / 0.8); }
+.ring-center::after {
+  content: ""; position: absolute; left: 50%; top: 52%; width: min(1100px, 90vw); height: 140px;
+  transform: translate(-50%, 0); border-radius: 50%;
+  border: 1px solid hsl(36 96% 64% / 0.18); box-shadow: 0 0 80px hsl(24 95% 50% / 0.18) inset;
+  pointer-events: none; z-index: -1;
+}
+
+/* Customer reviews */
+.reviews-band { background: radial-gradient(55% 60% at 85% 20%, hsl(222 60% 24%), transparent 70%), hsl(222 58% 10%); }
+.rv-glow { position: absolute; inset: auto -10% -40% auto; width: 50rem; height: 30rem; z-index: -1; background: radial-gradient(closest-side, hsl(21 90% 50% / .28), transparent); pointer-events: none; }
+.rv-stack { display: grid; }
+.rv-slide { grid-area: 1 / 1; position: relative; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.99); transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s; }
+.rv-slide.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .4s ease .24s, transform .4s ease .24s, visibility 0s linear .24s; }
+.rv-slide:not(.is-active) { transform: translateY(14px) scale(.98); }
+.rv-stack::before { content: ""; grid-area: 1 / 1; border-radius: 1.5rem; background: hsl(0 0% 100% / .08); transform: rotate(-3deg) translate(-10px, 10px); }
+.rv-quote { position: absolute; right: 1.75rem; bottom: .5rem; font: 800 9rem/1 Georgia, serif; color: hsl(21 90% 42% / .1); pointer-events: none; }
+.rv-dot { width: .6rem; height: .6rem; border-radius: 999px; background: hsl(0 0% 100% / .3); transition: width .3s ease, background .3s ease; }
+.rv-dot.is-active { width: 1.75rem; background: hsl(36 96% 64%); }
+.rv-nav { display: inline-flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid hsl(0 0% 100% / .25); color: #fff; transition: background .2s ease, border-color .2s ease; }
+.rv-nav:hover { background: hsl(36 96% 64%); border-color: hsl(36 96% 64%); color: hsl(222 52% 15%); }
+.rv-bar { width: var(--w); background: linear-gradient(90deg, hsl(36 96% 64%), hsl(21 90% 50%)); }
+.rv-marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.rv-track { display: flex; width: max-content; animation: rv-scroll 70s linear infinite; }
+.rv-marquee:hover .rv-track { animation-play-state: paused; }
+.rv-mini { width: 300px; margin-right: 1.25rem; flex-shrink: 0; border-radius: 1rem; border: 1px solid hsl(0 0% 100% / .1); background: hsl(0 0% 100% / .05); padding: 1.1rem 1.25rem; }
+@keyframes rv-scroll { to { translate: -50% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .rv-track { animation: none; }
+  .rv-marquee { overflow-x: auto; }
+  .rv-slide, .rv-slide.is-active { transition: none; transform: none; }
+}
+
+/* Review form dialog */
+.review-dialog::backdrop { background: hsl(222 58% 8% / .65); backdrop-filter: blur(4px); }
+.review-dialog[open] { animation: rv-pop .25s ease; }
+@keyframes rv-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+.rv-input { margin-top: .35rem; display: block; width: 100%; border-radius: .75rem; border: 1px solid var(--color-border); background: #fff; padding: .65rem .85rem; font-weight: 400; font-size: 15px; }
+.rv-input:focus { outline: 2px solid hsl(21 90% 42% / .5); outline-offset: 1px; border-color: hsl(21 90% 42%); }
+.rv-rate label { color: hsl(220 22% 82%); transition: color .15s ease, transform .15s ease; }
+.rv-rate label:hover, .rv-rate label:hover ~ label, .rv-rate input:checked ~ label { color: hsl(36 96% 52%); }
+.rv-rate label:hover { transform: scale(1.12); }
+.rv-rate input:focus-visible + label { outline: 2px solid hsl(21 90% 42%); outline-offset: 2px; border-radius: 4px; }
+.rv-close { display: inline-flex; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; border-radius: 999px; background: var(--color-secondary); }
+.rv-close:hover { background: var(--color-border); }
+@media (prefers-reduced-motion: reduce) { .review-dialog[open] { animation: none; } }

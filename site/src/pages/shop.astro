@@ -1,0 +1,23 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import ShopView from "../components/storefront/ShopView";
+import { fetchProducts, fetchCategories } from "../wix/storefront/catalog";
+import type { Category, ProductSummary } from "../wix/storefront/types";
+
+let products: ProductSummary[] = [];
+let categories: Category[] = [];
+try {
+  [products, categories] = await Promise.all([fetchProducts({ limit: 24 }), fetchCategories()]);
+} catch {
+  // Guarded: an unhandled SSR throw truncates the response mid-stream; the island
+  // renders its empty state instead.
+}
+const q = Astro.url.searchParams.get("q");
+---
+<SiteLayout title="Shop Commercial Equipment | Afrimax Equipments" description="Shop commercial catering, refrigeration, cooking, packaging, poultry and electrical equipment in South Africa. Prices in ZAR with free delivery.">
+  <div class="mb-6">
+    <p class="eyebrow">Shop equipment</p>
+    <h1 class="animate-in mt-1 text-3xl font-bold md:text-4xl">{q ? `Results for “${q}”` : "All equipment"}</h1>
+  </div>
+  <ShopView client:load initialProducts={products} initialCategories={categories} />
+</SiteLayout>
